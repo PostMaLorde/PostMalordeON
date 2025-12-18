@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Connect with us on Facebook, Spotify, and more." />
+  <title>Connect & Listen</title>
+  <!-- Standalone CSS -->
+  <link rel="stylesheet" href="src/style.css">
+</head>
+
+<body>
+  <!-- Matrix Background Layer -->
+  <canvas id="matrix-bg"></canvas>
+
+  <!-- 
+      Animation Hook: .app-container will be the stage
+    -->
+  <main class="app-container" id="app">
+    <div class="content-wrapper">
+      <header id="hero">
+        <div class="logo-container">
+          <img src="src/assets/logo.png" alt="Post Malorde Logo" class="logo-img" />
+        </div>
+        <h1 class="hero-title">POST MALORDE</h1>
+        <p class="hero-subtitle">Choose your destination</p>
+      </header>
+
+      <nav aria-label="Main Navigation">
+        <ul class="nav-list" id="nav-list">
+          <li>
+            <a href="https://www.facebook.com/profile.php?id=61582627860104" class="nav-card"
+              data-href="https://www.facebook.com/profile.php?id=61582627860104" target="_blank"
+              rel="noopener noreferrer" aria-label="Visit our Facebook page">
+              <div class="nav-card__content">
+                <!-- Facebook Icon -->
+                <svg class="nav-card__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M12 2.04C6.5 2.04 2 6.53 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V12.06H10.44V9.85C10.44 7.34 11.93 5.96 14.15 5.96C15.21 5.96 16.12 6.04 16.12 6.04V8.51H15.01C13.77 8.51 13.38 9.28 13.38 10.07V12.06H16.15L15.71 14.96H13.38V21.96C18.16 21.21 21.82 17.06 21.82 12.06C21.82 6.53 17.32 2.04 12 2.04Z" />
+                </svg>
+                <span class="nav-card__label">Facebook</span>
+              </div>
+              <div class="nav-card__decoration"></div>
+            </a>
+          </li>
+
+          <li>
+            <a href="https://open.spotify.com/artist/2zvlISgOGvabR2rXwzdoSo?si=P1yVr379ST6yNkaiYlltRg" class="nav-card"
+              data-href="https://open.spotify.com/artist/2zvlISgOGvabR2rXwzdoSo?si=P1yVr379ST6yNkaiYlltRg"
+              target="_blank" rel="noopener noreferrer" aria-label="Listen on Spotify">
+              <div class="nav-card__content">
+                <!-- Spotify Icon -->
+                <svg class="nav-card__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM16.36 15.8C16.19 16.03 15.88 16.11 15.63 15.96C13.04 14.4 9.69 14.28 7.08 14.88C6.82 14.93 6.55 14.78 6.5 14.5C6.45 14.23 6.6 13.97 6.87 13.91C9.75 13.26 13.43 13.39 16.36 15.18C16.63 15.34 16.71 15.65 16.54 15.91H16.36ZM17.65 12.92C17.43 13.25 16.99 13.35 16.65 13.15C13.62 11.29 9.04 10.75 5.51 11.83C5.15 11.94 4.77 11.74 4.67 11.38C4.56 11.02 4.77 10.63 5.12 10.53C9.17 9.3 14.24 9.92 17.8 12.06C18.15 12.28 18.25 12.71 18.03 13.06L17.65 12.92ZM17.75 9.77C14.16 7.64 8.22 7.44 4.87 8.46C4.33 8.62 3.76 8.31 3.59 7.77C3.43 7.23 3.75 6.67 4.29 6.5C8.24 5.3 14.8 5.54 18.96 8.02C19.45 8.3 19.61 8.92 19.33 9.41C19.04 9.9 18.41 10.06 17.93 9.77H17.75Z" />
+                </svg>
+                <span class="nav-card__label">Spotify</span>
+              </div>
+              <div class="nav-card__decoration"></div>
+            </a>
+          </li>
+
+          <li>
+            <a href="#" class="nav-card" data-href="#" target="_blank" rel="noopener noreferrer"
+              aria-label="Visit Star Music">
+              <div class="nav-card__content">
+                <!-- Globe Icon (Star Music Placeholder) -->
+                <svg class="nav-card__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM17.93 16.03C17.27 15.65 15.22 14.39 14.96 14.24C14.58 14.04 14.16 13.97 13.78 14.02C13.63 14.06 13.52 14.11 13.38 14.19C13.23 14.27 13.09 14.38 12.96 14.52L12.33 15.2L11.55 16.03C11.55 16.03 11.55 16.03 11.54 16.03C10.74 15.43 10.02 14.73 9.38 13.94L10.32 13.14C10.61 12.87 10.78 12.45 10.72 12.05C10.66 11.78 10.51 11.53 10.29 11.33L9.38 10.5C9.07 10.22 8.7 10 8.3 10C8.01 10 7.73 10.12 7.53 10.33L6.15 11.56C5.45 10.24 5.09 8.76 5.17 7.21C7.89 7.62 12.18 5.76 12.18 5.76C12.18 5.76 12.18 5.76 12.19 5.75C14.86 4.3 17.96 4.87 19.95 7.15C20.47 7.74 20.9 8.39 21.23 9.09C21.36 10.04 21.2 11.01 20.73 11.85C20.26 12.69 19.53 13.34 18.67 13.71C18.42 13.82 18.17 13.9 17.93 13.94V16.03Z" />
+                  <circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.6" />
+                </svg>
+                <span class="nav-card__label">STAR MUSIC</span>
+              </div>
+              <div class="nav-card__decoration"></div>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </main>
+
+  <!-- 3D Holographic Side Logos -->
+  <div class="hologram-container left">
+    <div class="hologram-spinner">
+      <!-- Facebook SVG -->
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M12 2.04C6.5 2.04 2 6.53 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V12.06H10.44V9.85C10.44 7.34 11.93 5.96 14.15 5.96C15.21 5.96 16.12 6.04 16.12 6.04V8.51H15.01C13.77 8.51 13.38 9.28 13.38 10.07V12.06H16.15L15.71 14.96H13.38V21.96C18.16 21.21 21.82 17.06 21.82 12.06C21.82 6.53 17.32 2.04 12 2.04Z" />
+      </svg>
+    </div>
+    <div class="hologram-base"></div>
+  </div>
+
+  <div class="hologram-container right">
+    <div class="hologram-spinner">
+      <!-- Spotify SVG -->
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM16.36 15.8C16.19 16.03 15.88 16.11 15.63 15.96C13.04 14.4 9.69 14.28 7.08 14.88C6.82 14.93 6.55 14.78 6.5 14.5C6.45 14.23 6.6 13.97 6.87 13.91C9.75 13.26 13.43 13.39 16.36 15.18C16.63 15.34 16.71 15.65 16.54 15.91H16.36ZM17.65 12.92C17.43 13.25 16.99 13.35 16.65 13.15C13.62 11.29 9.04 10.75 5.51 11.83C5.15 11.94 4.77 11.74 4.67 11.38C4.56 11.02 4.77 10.63 5.12 10.53C9.17 9.3 14.24 9.92 17.8 12.06C18.15 12.28 18.25 12.71 18.03 13.06L17.65 12.92ZM17.75 9.77C14.16 7.64 8.22 7.44 4.87 8.46C4.33 8.62 3.76 8.31 3.59 7.77C3.43 7.23 3.75 6.67 4.29 6.5C8.24 5.3 14.8 5.54 18.96 8.02C19.45 8.3 19.61 8.92 19.33 9.41C19.04 9.9 18.41 10.06 17.93 9.77H17.75Z" />
+      </svg>
+    </div>
+    <div class="hologram-base"></div>
+  </div>
+
+  <!-- Standalone JS -->
+  <script src="src/app.js"></script>
+</body>
+
+</html>

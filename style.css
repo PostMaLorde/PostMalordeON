@@ -1,0 +1,695 @@
+/* 1. Variables */
+:root {
+    /* Colors - Red/Black Sci-Fi Theme (Updated Image Palette) */
+    --color-bg: #000000;
+    --color-text: #ffffff;
+    --color-accent: #ff1a1a;
+    /* Tangy Red */
+    --color-accent-dim: #4d0000;
+    /* Darker Blood Red */
+    --color-surface: #0a0a0a;
+    --color-border: #330505;
+
+    /* Typography */
+    --font-family-base: 'Courier New', Courier, monospace;
+    --font-size-base: 16px;
+    --font-size-h1: 2.5rem;
+    --font-size-h2: 1.5rem;
+
+    /* Spacing */
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 1rem;
+    --spacing-md: 1.5rem;
+    --spacing-lg: 2rem;
+    --spacing-xl: 4rem;
+
+    /* Layout */
+    --container-width: 1200px;
+    --grid-gap: var(--spacing-md);
+
+    /* Animation Hooks */
+    --transition-fast: 0.1s steps(3);
+    --transition-base: 0.2s ease-out;
+}
+
+/* 2. Reset */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    user-select: none;
+    /* Disable text selection */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+ul,
+ol {
+    list-style: none;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* 3. Layout */
+#matrix-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.app-container {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: var(--spacing-md);
+    opacity: 0;
+    background-color: transparent;
+    z-index: 1;
+}
+
+.app-loaded .app-container {
+    opacity: 1;
+    transition: opacity 0.5s ease-out;
+}
+
+.content-wrapper {
+    width: 100%;
+    max-width: 800px;
+    /* Increased to match buttons */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: transparent;
+    /* Clean look */
+    padding: var(--spacing-xl) var(--spacing-md);
+}
+
+header {
+    margin-bottom: var(--spacing-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -160px;
+    /* Moved up slightly more */
+}
+
+/* ... (Logo Container) ... */
+
+/* Logo Image */
+.logo-img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid var(--color-accent);
+    box-shadow: 0 0 20px var(--color-accent-dim), inset 0 0 20px rgba(0, 0, 0, 0.8);
+    animation: float-wobble 6s ease-in-out infinite, pulse-glow 2s ease-in-out infinite;
+    /* Faster pulse */
+    filter: contrast(1.2) brightness(1.2);
+    /* brighter */
+}
+
+/* ... (Hero Title) ... */
+
+@keyframes pulse-glow {
+    0% {
+        box-shadow: 0 0 20px var(--color-accent), 0 0 40px var(--color-accent-dim);
+        border-color: var(--color-accent);
+    }
+
+    50% {
+        box-shadow: 0 0 50px #ff3333, 0 0 80px #ff0000;
+        /* Very Bright Pulse */
+        border-color: #ff3333;
+    }
+
+    100% {
+        box-shadow: 0 0 20px var(--color-accent), 0 0 40px var(--color-accent-dim);
+        border-color: var(--color-accent);
+    }
+}
+
+/* ... (Nav List Sibling Logic) ... */
+
+/* Sibling Behavior: Blur & Fade */
+.nav-list:has(.nav-card:hover) .nav-card:not(:hover) {
+    filter: blur(2px);
+    /* Less blur for 'slight' effect */
+    opacity: 0.7;
+    animation-play-state: paused;
+    /* Slow/Smooth */
+    transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.8s ease, opacity 0.8s ease;
+}
+
+/* Directional Shifts - Subtle (15px) */
+/* Scenario 1: Hovering Top (Item 1) -> Move 2 & 3 Down */
+.nav-list:has(li:nth-child(1) .nav-card:hover) li:nth-child(2) .nav-card,
+.nav-list:has(li:nth-child(1) .nav-card:hover) li:nth-child(3) .nav-card {
+    transform: translateY(15px) scale(0.98);
+    /* Slight move */
+}
+
+/* Scenario 2: Hovering Middle (Item 2) -> Top stays? (User said 'top stay same position'?) 
+   If user meant "Don't move Top button", we remove the translation for li:nth-child(1) here.
+   Let's try reducing it to near zero or removing it if that's the hard constraint.
+   "move the button away slightly but the top stay the same position"
+   I will make the top button shift VERY slightly (5px) just to breathe, or 0 if strictly interpreted.
+   Let's go with 0px for Top button when hovering Middle/Bottom to satisfy "stay same position".
+*/
+.nav-list:has(li:nth-child(2) .nav-card:hover) li:nth-child(1) .nav-card {
+    transform: translateY(0px) scale(0.98);
+    /* Top Stays Put */
+}
+
+.nav-list:has(li:nth-child(2) .nav-card:hover) li:nth-child(3) .nav-card {
+    transform: translateY(15px) scale(0.98);
+}
+
+/* Scenario 3: Hovering Bottom (Item 3) -> Move 1 & 2 Up */
+.nav-list:has(li:nth-child(3) .nav-card:hover) li:nth-child(1) .nav-card {
+    transform: translateY(0px) scale(0.98);
+    /* Top Stays Put */
+}
+
+.nav-list:has(li:nth-child(3) .nav-card:hover) li:nth-child(2) .nav-card {
+    transform: translateY(-15px) scale(0.98);
+}
+
+.logo-container {
+    margin-bottom: var(--spacing-md);
+    position: relative;
+}
+
+/* Logo Image */
+.logo-img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid var(--color-accent);
+    box-shadow:
+        0 0 20px var(--color-accent-dim),
+        inset 0 0 20px rgba(0, 0, 0, 0.8);
+
+    animation:
+        float-wobble 6s ease-in-out infinite,
+        pulse-glow 4s ease-in-out infinite;
+    filter: contrast(1.1) brightness(1.1);
+}
+
+/* 3D Alien Title */
+.hero-title {
+    font-family: 'Impact', 'Arial Black', sans-serif;
+    font-size: clamp(2rem, 8vw, 5rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    line-height: 1;
+    white-space: nowrap;
+    margin-bottom: var(--spacing-sm);
+
+    transform: perspective(400px) rotateX(10deg) scaleY(1.1);
+
+    background: linear-gradient(180deg, #ff4d4d 0%, #ff0000 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    filter:
+        drop-shadow(0px 2px 0px rgba(100, 0, 0, 0.8)) drop-shadow(0px 4px 0px rgba(50, 0, 0, 0.8)) drop-shadow(0 0 15px var(--color-accent));
+
+    animation: alien-pulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes alien-pulse {
+    0% {
+        filter: drop-shadow(0px 2px 0px rgba(100, 0, 0, 0.8)) drop-shadow(0 0 10px var(--color-accent));
+    }
+
+    100% {
+        filter: drop-shadow(0px 2px 0px rgba(100, 0, 0, 0.8)) drop-shadow(0 0 25px var(--color-accent));
+    }
+}
+
+.hero-subtitle {
+    color: #ff3333;
+    /* Neon Red */
+    font-family: var(--font-family-base);
+    font-size: 1.1rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    margin-top: var(--spacing-lg);
+    /* Reduced glow to be 'inside' or sharp, no heavy bloom */
+    text-shadow: 0 0 5px rgba(255, 51, 51, 0.6);
+    animation: pulse-glow 3s ease-in-out infinite;
+}
+
+/* ... existing styles ... */
+
+/* God Rays Effect on Hover */
+.nav-card:hover::after {
+    background:
+        linear-gradient(90deg, transparent 0%, rgba(255, 0, 0, 0.4) 50%, transparent 100%),
+        repeating-linear-gradient(45deg, transparent 0, transparent 10px, rgba(255, 0, 0, 0.1) 10px, rgba(255, 0, 0, 0.1) 20px);
+
+    background-size: 200% 200%;
+    animation: god-rays 2s linear infinite;
+    mix-blend-mode: screen;
+}
+
+@keyframes god-rays {
+    0% {
+        background-position: 0% 50%;
+        opacity: 0.5;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        background-position: 100% 50%;
+        opacity: 0.5;
+    }
+}
+
+
+/* -----------------------------------------------------------
+   HOLOGRAPHIC SIDE DECORATIONS (BIG & VISIBLE)
+   ----------------------------------------------------------- */
+.hologram-container {
+    position: fixed;
+    top: 55%;
+    transform: translateY(-50%);
+    width: 300px;
+    /* Big (Fixed previous fail) */
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    pointer-events: none;
+    perspective: 1000px;
+}
+
+.hologram-container.left {
+    left: 5%;
+}
+
+.hologram-container.right {
+    right: 5%;
+}
+
+.hologram-spinner {
+    width: 180px;
+    /* Massive Spinner */
+    height: 180px;
+    color: var(--color-accent);
+    animation: hologram-spin 10s linear infinite;
+    transform-style: preserve-3d;
+    filter: drop-shadow(0 0 25px #ff0000);
+    opacity: 0.9;
+}
+
+.hologram-spinner svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #ff3333;
+    stroke-width: 1.5px;
+}
+
+/* -----------------------------------------------------------
+   ANIMATIONS 
+   ----------------------------------------------------------- */
+@keyframes float-wobble {
+    0% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    25% {
+        transform: translateY(-4px) rotate(1deg);
+    }
+
+    50% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    75% {
+        transform: translateY(4px) rotate(-1deg);
+    }
+
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+}
+
+@keyframes pulse-glow {
+    0% {
+        box-shadow: 0 0 15px var(--color-accent-dim);
+        border-color: var(--color-accent-dim);
+    }
+
+    50% {
+        box-shadow: 0 0 25px var(--color-accent);
+        border-color: var(--color-accent);
+    }
+
+    100% {
+        box-shadow: 0 0 15px var(--color-accent-dim);
+        border-color: var(--color-accent-dim);
+    }
+}
+
+/* -----------------------------------------------------------
+   COMPONENTS
+   ----------------------------------------------------------- */
+
+/* Nav List */
+.nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    width: 100%;
+    max-width: 800px;
+    /* Increased Length */
+    margin: 0 auto;
+    isolation: isolate;
+    pointer-events: auto;
+}
+
+/* Nav Card - Base Styling */
+.nav-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-md) var(--spacing-xl);
+    background-color: rgba(10, 10, 10, 0.6);
+
+    /* HUD Shape */
+    clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+
+    position: relative;
+    cursor: pointer;
+
+    animation: float-wobble 8s ease-in-out infinite;
+
+    /* Ultra Smooth "Unhover as Hell" */
+    transition:
+        transform 0.8s cubic-bezier(0.25, 1, 0.5, 1),
+        /* Damped release */
+        background-color 0.4s ease,
+        box-shadow 0.4s ease;
+}
+
+/* ... existing styles ... */
+
+/* Hover - The Active Card */
+.nav-card:hover {
+    animation-play-state: paused;
+    transform: scale(1.15) translateZ(20px);
+    /* Bigger pop */
+    background-color: #ff0000;
+    /* Neon Red Fill */
+    box-shadow: none;
+    /* Remove Glow Effect */
+    z-index: 10;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* Bouncy enter */
+}
+
+/* Border Effects */
+.nav-card::before,
+.nav-card::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+}
+
+.nav-card::before {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--color-accent-dim);
+}
+
+.nav-card::after {
+    inset: 1px;
+    background: rgba(0, 0, 0, 0.9);
+}
+
+/* Ray Behind Border Effect (Looping Shape) - REMOVED per request */
+/* The user asked to remove the "Glowing red effect where its circulating". */
+.nav-card:hover::after {
+    background: rgba(0, 0, 0, 0.9);
+    /* Reset to standard dark BG or transparent if needed, but usually After is the inner border */
+    animation: none;
+    opacity: 1;
+}
+
+/* Ensure Icons are Outline & Bright Red */
+.nav-card__icon {
+    width: 42px;
+    height: 42px;
+    color: transparent;
+    fill: none;
+    stroke: #ff3333;
+    /* Bright Red Outline */
+    stroke-width: 1.5px;
+    transition: all 0.3s;
+    filter: drop-shadow(0 0 5px #ff0000);
+}
+
+.nav-card:hover .nav-card__icon {
+    stroke: #ffffff;
+    /* White on Hover for contrast against Red BG */
+    filter: drop-shadow(0 0 10px #ffffff);
+    transform: scale(1.1) rotate(5deg);
+}
+
+@keyframes border-ray-spin {
+    0% {
+        transform: rotate(0deg) scale(1.5);
+    }
+
+    /* Scale ensures it covers corners */
+    100% {
+        transform: rotate(360deg) scale(1.5);
+    }
+}
+
+@keyframes god-rays {
+    0% {
+        background-position: 0% 50%;
+        opacity: 0.5;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        background-position: 100% 50%;
+        opacity: 0.5;
+    }
+}
+
+/* Sibling Behavior: Blur & Fade */
+.nav-list:has(.nav-card:hover) .nav-card:not(:hover) {
+    filter: blur(4px);
+    opacity: 0.5;
+    animation-play-state: paused;
+    /* Slower retreat */
+    transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.8s ease, opacity 0.8s ease;
+}
+
+/* Directional Shifts */
+/* Scenario 1: Hovering Top (Item 1) -> Move 2 & 3 Down */
+.nav-list:has(li:nth-child(1) .nav-card:hover) li:nth-child(2) .nav-card,
+.nav-list:has(li:nth-child(1) .nav-card:hover) li:nth-child(3) .nav-card {
+    transform: translateY(40px) scale(0.9);
+    /* Further away */
+}
+
+/* Scenario 2: Hovering Middle (Item 2) -> Top Up, Bottom Down */
+.nav-list:has(li:nth-child(2) .nav-card:hover) li:nth-child(1) .nav-card {
+    transform: translateY(-40px) scale(0.9);
+}
+
+.nav-list:has(li:nth-child(2) .nav-card:hover) li:nth-child(3) .nav-card {
+    transform: translateY(40px) scale(0.9);
+}
+
+/* Scenario 3: Hovering Bottom (Item 3) -> Move 1 & 2 Up */
+.nav-list:has(li:nth-child(3) .nav-card:hover) li:nth-child(1) .nav-card,
+.nav-list:has(li:nth-child(3) .nav-card:hover) li:nth-child(2) .nav-card {
+    transform: translateY(-40px) scale(0.9);
+}
+
+
+/* Inner Content */
+.nav-card__content {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+    /* More gap */
+    pointer-events: none;
+    z-index: 2;
+    width: 100%;
+}
+
+/* SVG Outline Style */
+.nav-card__icon {
+    width: 42px;
+    height: 42px;
+    color: transparent;
+    fill: none;
+    stroke: #ff3333;
+    stroke-width: 1.5px;
+    transition: all 0.3s;
+    filter: drop-shadow(0 0 5px #ff0000);
+}
+
+.nav-card:hover .nav-card__icon {
+    stroke: #fff;
+    filter: drop-shadow(0 0 10px #fff);
+    transform: scale(1.1) rotate(5deg);
+}
+
+/* Text Styles */
+.nav-card__label {
+    font-family: var(--font-family-base);
+    font-weight: 700;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #ff3333;
+    /* Unhovered: Red */
+    text-shadow: 0 0 10px rgba(255, 51, 51, 0.6);
+    font-variant-numeric: tabular-nums;
+    transition: all 0.3s ease;
+    width: 100%;
+    text-align: left;
+}
+
+.nav-card:hover .nav-card__label {
+    color: #ffffff;
+    /* Hovered: White */
+    text-shadow: 0 0 20px #ffffff, 0 0 40px #ff0000;
+    /* Bright White Glow + Red Halo */
+}
+
+
+/* -----------------------------------------------------------
+   HOLOGRAPHIC SIDE DECORATIONS (BIG & VISIBLE)
+   ----------------------------------------------------------- */
+.hologram-container {
+    position: fixed;
+    top: 55%;
+    transform: translateY(-50%);
+    width: 300px;
+    /* Big (Fixed previous fail) */
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    pointer-events: none;
+    perspective: 1000px;
+}
+
+.hologram-container.left {
+    left: 5%;
+}
+
+.hologram-container.right {
+    right: 5%;
+}
+
+.hologram-spinner {
+    width: 180px;
+    /* Massive Spinner */
+    height: 180px;
+    color: var(--color-accent);
+    animation: hologram-spin 10s linear infinite;
+    transform-style: preserve-3d;
+    filter: drop-shadow(0 0 25px #ff0000);
+    opacity: 0.9;
+}
+
+.hologram-spinner svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #ff3333;
+    stroke-width: 1.5px;
+}
+
+.hologram-base {
+    width: 120px;
+    height: 40px;
+    background: radial-gradient(ellipse at center, #ff0000 0%, transparent 70%);
+    margin-top: 40px;
+    transform: rotateX(60deg);
+    opacity: 0.6;
+    animation: pulse-glow 3s ease-in-out infinite;
+    filter: blur(4px);
+}
+
+@keyframes hologram-spin {
+    0% {
+        transform: rotateY(0deg);
+    }
+
+    100% {
+        transform: rotateY(360deg);
+    }
+}
+
+/* Hide on Mobile */
+@media (max-width: 1024px) {
+    .hologram-container {
+        display: none;
+    }
+
+    .nav-list {
+        max-width: 100%;
+        padding: 0 var(--spacing-md);
+    }
+}
